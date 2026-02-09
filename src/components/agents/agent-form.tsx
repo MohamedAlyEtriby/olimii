@@ -1,13 +1,7 @@
 "use client";
-
-import { useState, useRef, useCallback } from "react";
-import {
-  ChevronDown,
-  Upload,
-  X,
-  FileText,
-  Phone,
-} from "lucide-react";
+import axios, { AxiosError } from "axios";
+import { useState, useRef, useCallback, useEffect } from "react";
+import { ChevronDown, Upload, X, FileText, Phone } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -44,11 +38,23 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useGetData } from "@/hooks/useGetData";
+import { useAgentSave } from "@/hooks/useAgentSave";
+import { AgentFormData, UploadedFile } from "../types/agentFormType";
+import { useAgentCall } from "@/hooks/useAgentCall";
 
-interface UploadedFile {
-  name: string;
-  size: number;
-  file: File;
+interface SignedUrlResponse {
+  key: string;
+  signedUrl: string;
+  expiresIn: number;
+}
+
+interface Attachment {
+  id: string;
+  key: string;
+  fileName: string;
+  fileSize: number;
+  mimeType: string;
 }
 
 function formatFileSize(bytes: number): string {
@@ -88,9 +94,7 @@ function CollapsibleSection({
               </div>
               <div className="flex items-center gap-2">
                 {badge !== undefined && badge > 0 && (
-                  <Badge variant="destructive">
-                    {badge} required
-                  </Badge>
+                  <Badge variant="destructive">{badge} required</Badge>
                 )}
                 <ChevronDown
                   className={`h-5 w-5 text-muted-foreground transition-transform duration-200 ${
@@ -139,13 +143,21 @@ export function AgentForm({ mode, initialData }: AgentFormProps) {
   const [model, setModel] = useState(initialData?.model ?? "");
   const [latency, setLatency] = useState([initialData?.latency ?? 0.5]);
   const [speed, setSpeed] = useState([initialData?.speed ?? 110]);
-  const [description, setDescription] = useState(initialData?.description ?? "");
+  const [hangUp, setHangUp] = useState<boolean>(false);
+  const [callBack, setCallBack] = useState<boolean>(false);
+  const [liveTrans, setLiveTrans] = useState<boolean>(false);
 
+  const [description, setDescription] = useState(
+    initialData?.description ?? "",
+  );
+  console.log(agentName, callType, language, voice, prompt);
   // Call Script
   const [callScript, setCallScript] = useState(initialData?.callScript ?? "");
 
   // Service/Product Description
-  const [serviceDescription, setServiceDescription] = useState(initialData?.serviceDescription ?? "");
+  const [serviceDescription, setServiceDescription] = useState(
+    initialData?.serviceDescription ?? "",
+  );
 
   // Reference Data
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
@@ -159,10 +171,14 @@ export function AgentForm({ mode, initialData }: AgentFormProps) {
   const [testPhone, setTestPhone] = useState("");
 
   // Badge counts for required fields
-  const basicSettingsMissing = [agentName, callType, language, voice, prompt, model].filter(
-    (v) => !v
-  ).length;
-
+  const basicSettingsMissing = [
+    agentName,
+    callType,
+    language,
+    voice,
+    prompt,
+    model,
+  ].filter((v) => !v).length;
   // File upload handlers
   const ACCEPTED_TYPES = [
     ".pdf",
@@ -182,13 +198,19 @@ export function AgentForm({ mode, initialData }: AgentFormProps) {
         const file = files[i];
         const ext = "." + file.name.split(".").pop()?.toLowerCase();
         if (ACCEPTED_TYPES.includes(ext)) {
-          newFiles.push({ name: file.name, size: file.size, file });
+          newFiles.push({
+            name: file.name,
+            size: file.size,
+            file,
+            status: "pending",
+            progress: 0,
+          });
         }
       }
       setUploadedFiles((prev) => [...prev, ...newFiles]);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [],
   );
 
   const removeFile = (index: number) => {
@@ -211,14 +233,112 @@ export function AgentForm({ mode, initialData }: AgentFormProps) {
     handleFiles(e.dataTransfer.files);
   };
 
+  const getSignedUrl = async (): Promise<SignedUrlResponse> => {
+    const response = await axios.post<SignedUrlResponse>(
+      `${process.env.NEXT_PUBLIC_API_BASE_URL}/attachments/upload-url`,
+    );
+    return response.data;
+  };
+
+  const uploadToSignedUrl = async (
+    signedUrl: string,
+    file: File,
+    onProgress?: (p: number) => void,
+  ) => {
+    await axios.put(signedUrl, file, {
+      headers: { "Content-Type": "application/octet-stream" },
+      onUploadProgress: (event) => {
+        if (onProgress && event.total) {
+          onProgress(Math.round((event.loaded * 100) / event.total));
+        }
+      },
+    });
+  };
+
+  const registerAttachment = async (
+    key: string,
+    file: File,
+  ): Promise<Attachment> => {
+    const response = await axios.post<Attachment>(
+      `${process.env.NEXT_PUBLIC_API_BASE_URL}/attachments`,
+      {
+        key,
+        fileName: file.name,
+        fileSize: file.size,
+        mimeType: file.type,
+      },
+    );
+    return response.data;
+  };
+  const uploadFile = async (fileObj: UploadedFile) => {
+    try {
+      fileObj.status = "uploading";
+      setUploadedFiles([...uploadedFiles]);
+
+      const { key, signedUrl } = await getSignedUrl();
+      fileObj.key = key;
+
+      await uploadToSignedUrl(signedUrl, fileObj.file, (p) => {
+        fileObj.progress = p;
+        setUploadedFiles([...uploadedFiles]);
+      });
+
+      const attachment = await registerAttachment(key, fileObj.file);
+      fileObj.status = "uploaded";
+      fileObj.attachmentId = attachment.id;
+      setUploadedFiles([...uploadedFiles]);
+    } catch (err) {
+      const error =
+        (err as AxiosError<{ message: string }>).response?.data?.message ||
+        "Upload failed";
+      fileObj.status = "error";
+      fileObj.error = error;
+      setUploadedFiles([...uploadedFiles]);
+    }
+  };
+  const startUpload = () => {
+    uploadedFiles.forEach((f) => {
+      if (f.status === "pending") uploadFile(f);
+    });
+  };
   const heading = mode === "create" ? "Create Agent" : "Edit Agent";
   const saveLabel = mode === "create" ? "Save Agent" : "Save Changes";
+  const { languages, prompts, voices, models } = useGetData();
 
+  const payload: AgentFormData = {
+    name: agentName,
+    description: description,
+    callType: callType,
+    language: language,
+    voice: voice,
+    prompt: prompt,
+    model: model,
+    latency: latency,
+    speed: speed,
+    callScript: callScript,
+    serviceDescription: serviceDescription,
+    attachments: [...uploadedFiles],
+    tools: {
+      allowHangUp: hangUp,
+      allowCallback: callBack,
+      liveTransfer: liveTrans,
+    },
+  };
+  const { saveAgent, agentId, setAgentId } = useAgentSave(payload);
+  const { callAgent } = useAgentCall({
+    agentId,
+    saveAgent,
+    firstName: testFirstName,
+    phoneNumber: testPhone,
+    gender: testGender,
+    lastName: testLastName,
+    setAgentId: setAgentId,
+  });
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold">{heading}</h1>
-        <Button>{saveLabel}</Button>
+        <Button onClick={saveAgent}>{saveLabel}</Button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -263,8 +383,12 @@ export function AgentForm({ mode, initialData }: AgentFormProps) {
                     <SelectValue placeholder="Select call type" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="inbound">Inbound (Receive Calls)</SelectItem>
-                    <SelectItem value="outbound">Outbound (Make Calls)</SelectItem>
+                    <SelectItem value="inbound">
+                      Inbound (Receive Calls)
+                    </SelectItem>
+                    <SelectItem value="outbound">
+                      Outbound (Make Calls)
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -273,15 +397,35 @@ export function AgentForm({ mode, initialData }: AgentFormProps) {
                 <Label>
                   Language <span className="text-destructive">*</span>
                 </Label>
-                <Select value={language} onValueChange={setLanguage}>
+                <Select
+                  value={language}
+                  onValueChange={setLanguage}
+                  disabled={languages.isLoading}
+                >
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select language" />
+                    <SelectValue
+                      placeholder={
+                        languages.isLoading ? "Loading..." : "Select language"
+                      }
+                    />
                   </SelectTrigger>
+
                   <SelectContent>
-                    <SelectItem value="en">English</SelectItem>
-                    <SelectItem value="ar">Arabic</SelectItem>
-                    <SelectItem value="fr">French</SelectItem>
-                    <SelectItem value="es">Spanish</SelectItem>
+                    {languages.isLoading ? (
+                      <SelectItem
+                        value="loading"
+                        disabled
+                        className="cursor-not-allowed"
+                      >
+                        Loading...
+                      </SelectItem>
+                    ) : (
+                      languages.data?.map((item) => (
+                        <SelectItem key={item.id} value={item.id}>
+                          {item.name}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -290,17 +434,35 @@ export function AgentForm({ mode, initialData }: AgentFormProps) {
                 <Label>
                   Voice <span className="text-destructive">*</span>
                 </Label>
-                <Select value={voice} onValueChange={setVoice}>
+                <Select
+                  value={voice}
+                  onValueChange={setVoice}
+                  disabled={voices.isLoading}
+                >
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select voice" />
+                    <SelectValue
+                      placeholder={
+                        voices.isLoading ? "Loading..." : "Select voice"
+                      }
+                    />
                   </SelectTrigger>
+
                   <SelectContent>
-                    <SelectItem value="alloy">Alloy</SelectItem>
-                    <SelectItem value="echo">Echo</SelectItem>
-                    <SelectItem value="fable">Fable</SelectItem>
-                    <SelectItem value="onyx">Onyx</SelectItem>
-                    <SelectItem value="nova">Nova</SelectItem>
-                    <SelectItem value="shimmer">Shimmer</SelectItem>
+                    {voices.isLoading ? (
+                      <SelectItem
+                        value="loading"
+                        disabled
+                        className="cursor-not-allowed"
+                      >
+                        Loading...
+                      </SelectItem>
+                    ) : (
+                      voices.data?.map((item) => (
+                        <SelectItem value={item.name} key={item.id}>
+                          {item.name} <Badge>{item.tag}</Badge>
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -309,15 +471,35 @@ export function AgentForm({ mode, initialData }: AgentFormProps) {
                 <Label>
                   Prompt <span className="text-destructive">*</span>
                 </Label>
-                <Select value={prompt} onValueChange={setPrompt}>
+                <Select
+                  value={prompt}
+                  onValueChange={setPrompt}
+                  disabled={prompts.isLoading}
+                >
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select prompt" />
+                    <SelectValue
+                      placeholder={
+                        prompts.isLoading ? "Loading..." : "Select prompt"
+                      }
+                    />
                   </SelectTrigger>
+
                   <SelectContent>
-                    <SelectItem value="default">Default Prompt</SelectItem>
-                    <SelectItem value="sales">Sales Prompt</SelectItem>
-                    <SelectItem value="support">Support Prompt</SelectItem>
-                    <SelectItem value="custom">Custom Prompt</SelectItem>
+                    {prompts.isLoading ? (
+                      <SelectItem
+                        value="loading"
+                        disabled
+                        className="cursor-not-allowed"
+                      >
+                        Loading...
+                      </SelectItem>
+                    ) : (
+                      prompts.data?.map((item) => (
+                        <SelectItem value={item.name} key={item.id}>
+                          {item.name}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -326,14 +508,34 @@ export function AgentForm({ mode, initialData }: AgentFormProps) {
                 <Label>
                   Model <span className="text-destructive">*</span>
                 </Label>
-                <Select value={model} onValueChange={setModel}>
+                <Select
+                  value={model}
+                  onValueChange={setModel}
+                  disabled={models.isLoading}
+                >
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select model" />
+                    <SelectValue
+                      placeholder={
+                        models.isLoading ? "Loading..." : "Select model"
+                      }
+                    />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="pro">Pro</SelectItem>
-                    <SelectItem value="standard">Standard</SelectItem>
-                    <SelectItem value="flex">Flex</SelectItem>
+                    {models.isLoading ? (
+                      <SelectItem
+                        value="loading"
+                        disabled
+                        className="cursor-not-allowed"
+                      >
+                        Loading...
+                      </SelectItem>
+                    ) : (
+                      models.data?.map((item) => (
+                        <SelectItem value={item.id} key={item.id}>
+                          {item.name}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -369,7 +571,6 @@ export function AgentForm({ mode, initialData }: AgentFormProps) {
                   </div>
                 </div>
               </div>
-
             </div>
           </CollapsibleSection>
 
@@ -467,6 +668,14 @@ export function AgentForm({ mode, initialData }: AgentFormProps) {
                           {formatFileSize(f.size)}
                         </span>
                       </div>
+                      <div>
+                        <span>
+                          {f.status === "uploaded" && "✅ Uploaded"}
+                          {f.status === "error" && "❌ Error"}
+                          {f.status === "pending" && "⏳ Pending"}
+                        </span>
+                      </div>
+
                       <Button
                         variant="ghost"
                         size="icon"
@@ -484,6 +693,7 @@ export function AgentForm({ mode, initialData }: AgentFormProps) {
                   <p className="text-sm">No Files Available</p>
                 </div>
               )}
+              <button onClick={startUpload}>Upload</button>
             </div>
           </CollapsibleSection>
 
@@ -498,10 +708,17 @@ export function AgentForm({ mode, initialData }: AgentFormProps) {
                   <FieldContent>
                     <FieldTitle>Allow hang up</FieldTitle>
                     <FieldDescription>
-                      Select if you would like to allow the agent to hang up the call
+                      Select if you would like to allow the agent to hang up the
+                      call
                     </FieldDescription>
                   </FieldContent>
-                  <Switch id="switch-hangup" />
+                  <Switch
+                    id="switch-hangup"
+                    checked={hangUp || false}
+                    onCheckedChange={(value) => {
+                      setHangUp(value);
+                    }}
+                  />
                 </Field>
               </FieldLabel>
               <FieldLabel htmlFor="switch-callback">
@@ -509,10 +726,17 @@ export function AgentForm({ mode, initialData }: AgentFormProps) {
                   <FieldContent>
                     <FieldTitle>Allow callback</FieldTitle>
                     <FieldDescription>
-                      Select if you would like to allow the agent to make callbacks
+                      Select if you would like to allow the agent to make
+                      callbacks
                     </FieldDescription>
                   </FieldContent>
-                  <Switch id="switch-callback" />
+                  <Switch
+                    id="switch-callback"
+                    checked={callBack || false}
+                    onCheckedChange={(value) => {
+                      setCallBack(value);
+                    }}
+                  />
                 </Field>
               </FieldLabel>
               <FieldLabel htmlFor="switch-transfer">
@@ -523,12 +747,17 @@ export function AgentForm({ mode, initialData }: AgentFormProps) {
                       Select if you want to transfer the call to a human agent
                     </FieldDescription>
                   </FieldContent>
-                  <Switch id="switch-transfer" />
+                  <Switch
+                    id="switch-transfer"
+                    checked={liveTrans || false}
+                    onCheckedChange={(value) => {
+                      setLiveTrans(value);
+                    }}
+                  />
                 </Field>
               </FieldLabel>
             </FieldGroup>
           </CollapsibleSection>
-
         </div>
 
         {/* Right Column — Sticky Test Call Card */}
@@ -593,7 +822,7 @@ export function AgentForm({ mode, initialData }: AgentFormProps) {
                     />
                   </div>
 
-                  <Button className="w-full">
+                  <Button className="w-full" onClick={callAgent}>
                     <Phone className="mr-2 h-4 w-4" />
                     Start Test Call
                   </Button>
@@ -607,7 +836,7 @@ export function AgentForm({ mode, initialData }: AgentFormProps) {
       {/* Sticky bottom save bar */}
       <div className="sticky bottom-0 -mx-6 -mb-6 border-t bg-background px-6 py-4">
         <div className="flex justify-end">
-          <Button>{saveLabel}</Button>
+          <Button onClick={saveAgent}>{saveLabel}</Button>
         </div>
       </div>
     </div>

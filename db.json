@@ -1,35 +1,628 @@
 {
   "languages": [
-    { "id": "en", "name": "English", "code": "en" },
-    { "id": "ar", "name": "Arabic", "code": "ar" },
-    { "id": "fr", "name": "French", "code": "fr" },
-    { "id": "es", "name": "Spanish", "code": "es" },
-    { "id": "de", "name": "German", "code": "de" },
-    { "id": "it", "name": "Italian", "code": "it" },
-    { "id": "pt", "name": "Portuguese", "code": "pt" },
-    { "id": "zh", "name": "Chinese", "code": "zh" },
-    { "id": "ja", "name": "Japanese", "code": "ja" },
-    { "id": "ko", "name": "Korean", "code": "ko" }
+    {
+      "id": "en",
+      "name": "English",
+      "code": "en"
+    },
+    {
+      "id": "ar",
+      "name": "Arabic",
+      "code": "ar"
+    },
+    {
+      "id": "fr",
+      "name": "French",
+      "code": "fr"
+    },
+    {
+      "id": "es",
+      "name": "Spanish",
+      "code": "es"
+    },
+    {
+      "id": "de",
+      "name": "German",
+      "code": "de"
+    },
+    {
+      "id": "it",
+      "name": "Italian",
+      "code": "it"
+    },
+    {
+      "id": "pt",
+      "name": "Portuguese",
+      "code": "pt"
+    },
+    {
+      "id": "zh",
+      "name": "Chinese",
+      "code": "zh"
+    },
+    {
+      "id": "ja",
+      "name": "Japanese",
+      "code": "ja"
+    },
+    {
+      "id": "ko",
+      "name": "Korean",
+      "code": "ko"
+    }
   ],
   "voices": [
-    { "id": "alloy", "name": "Alloy", "tag": "Premium", "language": "en" },
-    { "id": "echo", "name": "Echo", "tag": "Standard", "language": "en" },
-    { "id": "fable", "name": "Fable", "tag": "Premium", "language": "en" },
-    { "id": "onyx", "name": "Onyx", "tag": "Standard", "language": "en" },
-    { "id": "nova", "name": "Nova", "tag": "Premium", "language": "en" },
-    { "id": "shimmer", "name": "Shimmer", "tag": "Standard", "language": "en" }
+    {
+      "id": "alloy",
+      "name": "Alloy",
+      "tag": "Premium",
+      "language": "en"
+    },
+    {
+      "id": "echo",
+      "name": "Echo",
+      "tag": "Standard",
+      "language": "en"
+    },
+    {
+      "id": "fable",
+      "name": "Fable",
+      "tag": "Premium",
+      "language": "en"
+    },
+    {
+      "id": "onyx",
+      "name": "Onyx",
+      "tag": "Standard",
+      "language": "en"
+    },
+    {
+      "id": "nova",
+      "name": "Nova",
+      "tag": "Premium",
+      "language": "en"
+    },
+    {
+      "id": "shimmer",
+      "name": "Shimmer",
+      "tag": "Standard",
+      "language": "en"
+    }
   ],
   "prompts": [
-    { "id": "default", "name": "Default Prompt", "description": "General-purpose prompt" },
-    { "id": "sales", "name": "Sales Prompt", "description": "Optimized for sales" },
-    { "id": "support", "name": "Support Prompt", "description": "Optimized for support" },
-    { "id": "custom", "name": "Custom Prompt", "description": "Build your own" }
+    {
+      "id": "default",
+      "name": "Default Prompt",
+      "description": "General-purpose prompt"
+    },
+    {
+      "id": "sales",
+      "name": "Sales Prompt",
+      "description": "Optimized for sales"
+    },
+    {
+      "id": "support",
+      "name": "Support Prompt",
+      "description": "Optimized for support"
+    },
+    {
+      "id": "custom",
+      "name": "Custom Prompt",
+      "description": "Build your own"
+    }
   ],
   "models": [
-    { "id": "pro", "name": "Pro", "description": "Highest quality, lowest latency" },
-    { "id": "standard", "name": "Standard", "description": "Balanced quality and cost" },
-    { "id": "flex", "name": "Flex", "description": "Cost-effective for high volume" }
+    {
+      "id": "pro",
+      "name": "Pro",
+      "description": "Highest quality, lowest latency"
+    },
+    {
+      "id": "standard",
+      "name": "Standard",
+      "description": "Balanced quality and cost"
+    },
+    {
+      "id": "flex",
+      "name": "Flex",
+      "description": "Cost-effective for high volume"
+    }
   ],
-  "agents": [],
-  "attachments": []
+  "agents": [
+    {
+      "name": "sjsjsjsj",
+      "description": "wjwj2",
+      "callType": "outbound",
+      "language": "ar",
+      "voice": "Fable",
+      "prompt": "Support Prompt",
+      "model": "pro",
+      "latency": [
+        0.5
+      ],
+      "speed": [
+        110
+      ],
+      "callScript": "djjw",
+      "serviceDescription": "wwmw",
+      "attachments": [
+        {
+          "name": "MuhammedElitriby__CV (1).pdf",
+          "size": 89293,
+          "file": {},
+          "status": "uploaded",
+          "progress": 100,
+          "key": "6cfaca74-4e94-4c0b-971e-1ad8cce16b9f",
+          "attachmentId": 7
+        }
+      ],
+      "tools": {
+        "allowHangUp": true,
+        "allowCallback": true,
+        "liveTransfer": null
+      },
+      "id": 1
+    },
+    {
+      "name": "",
+      "description": "",
+      "callType": "",
+      "language": "",
+      "voice": "",
+      "prompt": "",
+      "model": "",
+      "latency": [
+        0.5
+      ],
+      "speed": [
+        110
+      ],
+      "callScript": "",
+      "serviceDescription": "",
+      "attachments": [
+        {
+          "name": "MuhammedElitriby__CV (1).pdf",
+          "size": 89293,
+          "file": {},
+          "status": "uploaded",
+          "progress": 100,
+          "key": "e0bd97d7-ebb2-45cc-a4fc-dfbe92aafdec",
+          "attachmentId": 8
+        }
+      ],
+      "tools": {
+        "allowHangUp": null,
+        "allowCallback": null,
+        "liveTransfer": null
+      },
+      "apiId": "api",
+      "id": 2
+    },
+    {
+      "name": "sjjs",
+      "description": "",
+      "callType": "",
+      "language": "",
+      "voice": "",
+      "prompt": "",
+      "model": "",
+      "latency": [
+        0.5
+      ],
+      "speed": [
+        110
+      ],
+      "callScript": "",
+      "serviceDescription": "",
+      "attachments": [],
+      "tools": {
+        "allowHangUp": false,
+        "allowCallback": false,
+        "liveTransfer": false
+      },
+      "id": 3
+    },
+    {
+      "name": "ddh",
+      "description": "",
+      "callType": "",
+      "language": "",
+      "voice": "",
+      "prompt": "",
+      "model": "",
+      "latency": [
+        0.5
+      ],
+      "speed": [
+        110
+      ],
+      "callScript": "",
+      "serviceDescription": "",
+      "attachments": [
+        {
+          "name": "MuhammedElitriby__CV (1).pdf",
+          "size": 89293,
+          "file": {},
+          "status": "uploaded",
+          "progress": 100,
+          "key": "426610a3-7407-4528-a905-e871f229b0a1",
+          "attachmentId": 10
+        }
+      ],
+      "tools": {
+        "allowHangUp": false,
+        "allowCallback": false,
+        "liveTransfer": false
+      },
+      "id": 4
+    },
+    {
+      "name": "",
+      "description": "",
+      "callType": "",
+      "language": "",
+      "voice": "",
+      "prompt": "",
+      "model": "",
+      "latency": [
+        0.5
+      ],
+      "speed": [
+        110
+      ],
+      "callScript": "",
+      "serviceDescription": "",
+      "attachments": [],
+      "tools": {
+        "allowHangUp": false,
+        "allowCallback": false,
+        "liveTransfer": true
+      },
+      "apiId": "api",
+      "id": 5
+    },
+    {
+      "name": "shsh",
+      "description": "",
+      "callType": "outbound",
+      "language": "",
+      "voice": "",
+      "prompt": "",
+      "model": "",
+      "latency": [
+        0.5
+      ],
+      "speed": [
+        110
+      ],
+      "callScript": "",
+      "serviceDescription": "",
+      "attachments": [],
+      "tools": {
+        "allowHangUp": false,
+        "allowCallback": false,
+        "liveTransfer": false
+      },
+      "apiId": "api",
+      "id": 6
+    },
+    {
+      "name": "",
+      "description": "",
+      "callType": "",
+      "language": "",
+      "voice": "",
+      "prompt": "",
+      "model": "",
+      "latency": [
+        0.5
+      ],
+      "speed": [
+        110
+      ],
+      "callScript": "",
+      "serviceDescription": "",
+      "attachments": [],
+      "tools": {
+        "allowHangUp": false,
+        "allowCallback": false,
+        "liveTransfer": false
+      },
+      "apiId": "api",
+      "id": 7
+    },
+    {
+      "name": "",
+      "description": "",
+      "callType": "",
+      "language": "",
+      "voice": "",
+      "prompt": "",
+      "model": "",
+      "latency": [
+        0.5
+      ],
+      "speed": [
+        110
+      ],
+      "callScript": "",
+      "serviceDescription": "",
+      "attachments": [],
+      "tools": {
+        "allowHangUp": false,
+        "allowCallback": false,
+        "liveTransfer": false
+      },
+      "apiId": "api",
+      "id": 8
+    },
+    {
+      "name": "",
+      "description": "",
+      "callType": "",
+      "language": "",
+      "voice": "",
+      "prompt": "",
+      "model": "",
+      "latency": [
+        0.5
+      ],
+      "speed": [
+        110
+      ],
+      "callScript": "",
+      "serviceDescription": "",
+      "attachments": [],
+      "tools": {
+        "allowHangUp": false,
+        "allowCallback": false,
+        "liveTransfer": false
+      },
+      "apiId": "api",
+      "id": 9
+    },
+    {
+      "name": "",
+      "description": "",
+      "callType": "",
+      "language": "",
+      "voice": "",
+      "prompt": "",
+      "model": "",
+      "latency": [
+        0.5
+      ],
+      "speed": [
+        110
+      ],
+      "callScript": "",
+      "serviceDescription": "",
+      "attachments": [],
+      "tools": {
+        "allowHangUp": false,
+        "allowCallback": false,
+        "liveTransfer": false
+      },
+      "apiId": "api",
+      "id": 10
+    },
+    {
+      "name": "",
+      "description": "",
+      "callType": "",
+      "language": "",
+      "voice": "",
+      "prompt": "",
+      "model": "",
+      "latency": [
+        0.5
+      ],
+      "speed": [
+        110
+      ],
+      "callScript": "",
+      "serviceDescription": "",
+      "attachments": [],
+      "tools": {
+        "allowHangUp": false,
+        "allowCallback": false,
+        "liveTransfer": false
+      },
+      "apiId": "api",
+      "id": 11
+    },
+    {
+      "name": "",
+      "description": "",
+      "callType": "",
+      "language": "",
+      "voice": "",
+      "prompt": "",
+      "model": "",
+      "latency": [
+        0.5
+      ],
+      "speed": [
+        110
+      ],
+      "callScript": "",
+      "serviceDescription": "",
+      "attachments": [],
+      "tools": {
+        "allowHangUp": false,
+        "allowCallback": false,
+        "liveTransfer": false
+      },
+      "id": 12
+    },
+    {
+      "name": "",
+      "description": "",
+      "callType": "",
+      "language": "",
+      "voice": "",
+      "prompt": "",
+      "model": "",
+      "latency": [
+        0.5
+      ],
+      "speed": [
+        110
+      ],
+      "callScript": "",
+      "serviceDescription": "",
+      "attachments": [],
+      "tools": {
+        "allowHangUp": false,
+        "allowCallback": false,
+        "liveTransfer": false
+      },
+      "apiId": "api",
+      "id": 13
+    },
+    {
+      "name": "",
+      "description": "",
+      "callType": "",
+      "language": "",
+      "voice": "",
+      "prompt": "",
+      "model": "",
+      "latency": [
+        0.5
+      ],
+      "speed": [
+        110
+      ],
+      "callScript": "",
+      "serviceDescription": "",
+      "attachments": [],
+      "tools": {
+        "allowHangUp": false,
+        "allowCallback": false,
+        "liveTransfer": false
+      },
+      "id": 14
+    },
+    {
+      "name": "",
+      "description": "",
+      "callType": "",
+      "language": "",
+      "voice": "",
+      "prompt": "",
+      "model": "",
+      "latency": [
+        0.5
+      ],
+      "speed": [
+        110
+      ],
+      "callScript": "",
+      "serviceDescription": "",
+      "attachments": [],
+      "tools": {
+        "allowHangUp": false,
+        "allowCallback": false,
+        "liveTransfer": false
+      },
+      "id": 15
+    },
+    {
+      "name": "",
+      "description": "",
+      "callType": "",
+      "language": "",
+      "voice": "",
+      "prompt": "",
+      "model": "",
+      "latency": [
+        0.5
+      ],
+      "speed": [
+        110
+      ],
+      "callScript": "",
+      "serviceDescription": "",
+      "attachments": [],
+      "tools": {
+        "allowHangUp": false,
+        "allowCallback": false,
+        "liveTransfer": false
+      },
+      "id": 16
+    }
+  ],
+  "attachments": [
+    {
+      "key": "111b882c-cab2-4366-ba27-47c4a4d070ca",
+      "fileName": "MuhammedElitriby__CV (1).pdf",
+      "fileSize": 89293,
+      "mimeType": "application/pdf",
+      "id": 1
+    },
+    {
+      "key": "4e697782-3e2f-43e0-b6ec-95a80b79d24d",
+      "fileName": "MuhammedElitriby (1).pdf",
+      "fileSize": 113889,
+      "mimeType": "application/pdf",
+      "id": 2
+    },
+    {
+      "key": "82f30b51-2b10-4ab0-8422-ffdf8db3517e",
+      "fileName": "MuhammedElitriby__CV (1).pdf",
+      "fileSize": 89293,
+      "mimeType": "application/pdf",
+      "id": 3
+    },
+    {
+      "key": "330258d0-69dc-4001-8816-9b277c0061ab",
+      "fileName": "In_TW_24_000246.pdf",
+      "fileSize": 65581,
+      "mimeType": "application/pdf",
+      "id": 4
+    },
+    {
+      "key": "4c10c85e-a19b-4c3a-8eff-63ea5a77557d",
+      "fileName": "Muhammed-Aly-Elitriby-CV.pdf",
+      "fileSize": 81593,
+      "mimeType": "application/pdf",
+      "id": 5
+    },
+    {
+      "key": "31c6b610-ddd0-42bd-b159-70b9abbf1b9a",
+      "fileName": "Muhammed-Aly-Elitriby-FlowCV-Resume-20241219.pdf",
+      "fileSize": 81593,
+      "mimeType": "application/pdf",
+      "id": 6
+    },
+    {
+      "key": "6cfaca74-4e94-4c0b-971e-1ad8cce16b9f",
+      "fileName": "MuhammedElitriby__CV (1).pdf",
+      "fileSize": 89293,
+      "mimeType": "application/pdf",
+      "id": 7
+    },
+    {
+      "key": "e0bd97d7-ebb2-45cc-a4fc-dfbe92aafdec",
+      "fileName": "MuhammedElitriby__CV (1).pdf",
+      "fileSize": 89293,
+      "mimeType": "application/pdf",
+      "id": 8
+    },
+    {
+      "key": "4c7feb02-7ba6-4fad-9f71-b23979ee3290",
+      "fileName": "MuhammedElitriby.pdf",
+      "fileSize": 113889,
+      "mimeType": "application/pdf",
+      "id": 9
+    },
+    {
+      "key": "426610a3-7407-4528-a905-e871f229b0a1",
+      "fileName": "MuhammedElitriby__CV (1).pdf",
+      "fileSize": 89293,
+      "mimeType": "application/pdf",
+      "id": 10
+    }
+  ]
 }
